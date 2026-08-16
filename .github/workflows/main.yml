@@ -1,12 +1,15 @@
 name: Deploy HTML Files to S3
 
 env:
-  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
   AWS_REGION: ${{ vars.AWS_REGION }}
+  S3_BUCKET_NAME: praveen-github-actions-html-demo
   
 on:
   workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
 
 jobs:
   deploy:
@@ -36,21 +39,27 @@ jobs:
            echo "-------------"
            cat index.html
 
-
-      - name: Configure AWS Credentials
+      - name: Configure AWS Credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ env.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ env.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::935937182018:role/GitHubActionsS3DeployRole
           aws-region: ${{ env.AWS_REGION }}
 
+      - name: Verify AWS Identity
+        run: |
+          echo "Current AWS Identity"
+          aws sts get-caller-identity
 
       - name: Upload HTML files to S3
         run: |
-          aws s3 sync . s3://praveen-github-actions-html-demo \
+          echo "Start File Uploading"
+        
+          aws s3 sync . s3://${{ env.S3_BUCKET_NAME }}  \
           --exclude ".git/*" \
           --exclude ".github/*" \
           --delete
 
+          echo " Complete file Uploading"
+
       - name: Verify the file uploaded on S3
-        run: aws s3 ls s3://praveen-github-actions-html-demo 
+        run: aws s3 ls s3://${{ env.S3_BUCKET_NAME }}
