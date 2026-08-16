@@ -19,6 +19,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Modify the html file
+        run: |
+           echo "The index.html file modification start"
+
+           { 
+             echo "<html>"
+             echo "<body>
+             echo " This file is modufued at $(date +"%Y/%m/%d %H:%M:%S %A")"
+             echo "<body>"
+             echo "<html>
+           } > index.html
+
+           echo "The index.html file modification completed"
+           echo " "
+           echo "File Content"
+           echo "-------------"
+           cat index.html
+
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
