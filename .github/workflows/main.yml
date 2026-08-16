@@ -5,7 +5,6 @@ env:
   AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
   AWS_REGION: ${{ vars.AWS_REGION }}
   
-
 on:
   workflow_dispatch:
 
@@ -25,10 +24,10 @@ jobs:
 
            { 
              echo "<html>"
-             echo "<body>
+             echo "<body>"
              echo " This file is modufued at $(date +"%Y/%m/%d %H:%M:%S %A")"
              echo "<body>"
-             echo "<html>
+             echo "<html>"
            } > index.html
 
            echo "The index.html file modification completed"
